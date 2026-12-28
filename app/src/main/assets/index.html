@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <link rel="icon" href="data:,">
+  <title>Northstar — Fire TV concept</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b12;
+      --ink: #f7f8fb;
+      --muted: #a6adbd;
+      --accent: #8bd7ff;
+      --panel: rgba(19, 23, 34, .9);
+      --scene: linear-gradient(112deg, #172c42 0%, #324c67 42%, #bc805d 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      overflow-x: hidden;
+      transition: background .45s ease;
+    }
+    button, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+    .wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: var(--scene);
+      transition: background .7s ease;
+    }
+    .wallpaper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 72% 34%, rgba(245, 195, 151, .3), transparent 30%),
+        linear-gradient(90deg, rgba(8, 10, 17, .95) 0%, rgba(8, 10, 17, .58) 42%, rgba(8, 10, 17, .05) 100%),
+        linear-gradient(0deg, var(--bg) 0%, transparent 48%);
+    }
+    .scene-mountain {
+      position: absolute;
+      right: 5vw;
+      top: 9vh;
+      width: 55vw;
+      height: 51vh;
+      opacity: .65;
+      clip-path: polygon(0 100%, 25% 20%, 42% 62%, 63% 0, 100% 100%);
+      background: linear-gradient(155deg, rgba(231, 207, 179, .72), rgba(65, 88, 108, .23) 60%, rgba(7, 14, 22, .9));
+      filter: drop-shadow(0 30px 50px #111);
+      transition: opacity .5s;
+    }
+    body.theme-chelsea .scene-mountain { display: none; }
+    body.theme-chelsea .wallpaper::before {
+      background:
+        linear-gradient(0deg, rgba(8, 10, 17, .9) 0%, transparent 42%),
+        linear-gradient(90deg, rgba(8, 10, 17, .26), transparent 48%, rgba(8, 10, 17, .12));
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: clamp(22px, 3.2vw, 52px);
+      padding: 30px clamp(24px, 5vw, 76px) 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 8px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      border: 1px solid rgba(255,255,255,.76);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.13);
+      box-shadow: inset 0 0 12px rgba(255,255,255,.14);
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    nav { display: flex; align-items: center; gap: 28px; }
+    .nav-link {
+      border: 0;
+      padding: 8px 0;
+      color: rgba(245,247,252,.67);
+      background: transparent;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .nav-link.active { color: white; font-weight: 650; }
+    .nav-link:hover { color: white; }
+    .top-spacer { flex: 1; }
+    .top-action {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 50%;
+      background: rgba(18,22,32,.3);
+      cursor: pointer;
+    }
+    .top-action svg { width: 18px; height: 18px; }
+    .profile { width: 31px; height: 31px; border-radius: 50%; background: linear-gradient(140deg,#d8bf9d,#77594d); }
+    .main {
+      max-width: 1600px;
+      margin: auto;
+      padding: 8vh clamp(24px, 5vw, 76px) 40px;
+    }
+    .hero {
+      position: relative;
+      min-height: 340px;
+      width: min(720px, 70vw);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 0 30px;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #d4d8e0;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 660px;
+      margin: 0;
+      font-size: clamp(48px, 7vw, 88px);
+      line-height: .94;
+      letter-spacing: -.055em;
+      font-weight: 720;
+      text-shadow: 0 3px 32px rgba(0,0,0,.2);
+    }
+    .hero-meta { display: flex; align-items: center; gap: 9px; margin: 17px 0 0; color: rgba(247,248,251,.83); font-size: 13px; }
+    .hero-meta .dot { color: rgba(255,255,255,.45); }
+    .hero-copy { max-width: 485px; margin: 15px 0 22px; color: rgba(244,246,250,.79); font-size: 15px; line-height: 1.55; }
+    .hero-actions { display: flex; gap: 11px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 20px;
+      color: #10131b;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+    .pill:hover { transform: translateY(-2px); background: #e9f5ff; }
+    .pill.secondary { color: white; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.11); backdrop-filter: blur(10px); }
+    .pill svg { width: 17px; height: 17px; }
+    .shelf { margin-top: 6px; }
+    .shelf-heading { display: flex; align-items: baseline; gap: 12px; margin-bottom: 13px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; font-weight: 680; }
+    .hint { color: rgba(231,235,244,.58); font-size: 12px; }
+    .app-row { display: flex; gap: 15px; flex-wrap: wrap; }
+    .app-tile {
+      width: clamp(104px, 12vw, 148px);
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+    .app-tile:hover { transform: translateY(-5px) scale(1.025); }
+    .app-art {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1.68;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.16);
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -.07em;
+    }
+    .app-name { display: block; margin: 8px 2px 0; color: rgba(250,251,253,.88); font-size: 12px; font-weight: 560; }
+    .app-tile.selected .app-art { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .app-tile.hidden { display: none; }
+    .recent-shelf { margin: 7px 0 21px; }
+    .recent-row { display:flex; gap:13px; overflow-x:auto; padding:2px 2px 7px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.24) transparent; }
+    .recent-card { flex:0 0 clamp(145px,16vw,196px); border:0; padding:0; background:transparent; text-align:left; cursor:pointer; }
+    .recent-art { display:flex; align-items:flex-end; aspect-ratio:1.8; overflow:hidden; border:1px solid rgba(255,255,255,.13); border-radius:11px; padding:11px; box-shadow:0 8px 25px rgba(0,0,0,.16); transition:transform .2s, outline .2s; }
+    .recent-card:hover .recent-art { transform:translateY(-3px); }
+    .recent-card[aria-pressed="true"] .recent-art { outline:2px solid var(--accent); outline-offset:2px; }
+    .recent-art span { font-size:12px; font-weight:750; letter-spacing:.11em; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+    .recent-title { display:block; margin:8px 2px 0; color:rgba(250,251,253,.9); font-size:12px; font-weight:600; }
+    .netflix { background: linear-gradient(135deg,#260708,#a40810 70%,#171113); color:#fff; font-family: Georgia,serif; font-weight:900; }
+    .prime { background: linear-gradient(135deg,#13304a,#145c80); color:#fff; }
+    .disney { background: radial-gradient(circle at 50% 20%,#163e72,#09162e); color:#fff; font-family: Georgia,serif; }
+    .youtube { background: linear-gradient(135deg,#311515,#e0232e); color:white; }
+    .hulu { background: linear-gradient(135deg,#073b31,#16a879); color:#d9ff5b; }
+    .plex { background: linear-gradient(135deg,#533c21,#f1a936); color:#fff4d6; }
+    .app-art span { filter: drop-shadow(0 2px 8px rgba(0,0,0,.24)); }
+    .lower-row { display: flex; gap: 20px; align-items: center; margin: 22px 0 0; }
+    .lower-row button { border: 0; padding: 0; background: transparent; color: rgba(242,244,249,.75); font-size: 12px; cursor: pointer; }
+    .lower-row button:hover { color: white; }
+    .key-hint { margin-left: auto; color: rgba(235,239,247,.47); font-size: 11px; }
+    .key { display:inline-grid; place-items:center; min-width:20px; height:19px; margin:0 2px; border:1px solid rgba(255,255,255,.24); border-radius:5px; font-size:10px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 9;
+      transform: translate(-50%, 20px);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: 11px 17px;
+      color: white;
+      background: rgba(20,24,34,.9);
+      box-shadow: 0 12px 35px rgba(0,0,0,.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      font-size: 13px;
+    }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .sheet-backdrop, .screensaver {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: none;
+      background: rgba(4,6,10,.57);
+      backdrop-filter: blur(9px);
+    }
+    .sheet-backdrop.open { display:flex; justify-content:flex-end; }
+    .settings-sheet {
+      width: min(470px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 28px 30px 32px;
+      background: rgba(15,18,27,.96);
+      border-left: 1px solid rgba(255,255,255,.1);
+      box-shadow: -25px 0 80px rgba(0,0,0,.3);
+      animation: slide-in .25s ease-out;
+    }
+    @keyframes slide-in { from { transform:translateX(20px); opacity:.6; } to { transform:translateX(0); opacity:1; } }
+    .sheet-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .sheet-head h2 { font-size:22px; }
+    .close {
+      display:grid; place-items:center; width:34px; height:34px; border:1px solid rgba(255,255,255,.13);
+      border-radius:50%; background:rgba(255,255,255,.06); cursor:pointer; font-size:19px;
+    }
+    .settings-section { padding: 19px 0; border-top:1px solid rgba(255,255,255,.1); }
+    .section-title { margin:0 0 5px; font-size:14px; font-weight:680; }
+    .section-note { margin:0 0 13px; color:var(--muted); font-size:12px; line-height:1.45; }
+    .swatches { display:flex; gap:10px; }
+    .swatch {
+      width:54px; height:39px; border:2px solid transparent; border-radius:9px; cursor:pointer;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+    }
+    .swatch[aria-pressed="true"] { border-color:#fff; outline:2px solid var(--accent); outline-offset:2px; }
+    .swatch[data-theme="dusk"] { background:linear-gradient(120deg,#203248,#b67b5e); }
+    .swatch[data-theme="ocean"] { background:linear-gradient(120deg,#092c46,#2986a2); }
+    .swatch[data-theme="forest"] { background:linear-gradient(120deg,#102c29,#739374); }
+    .swatch[data-theme="violet"] { background:linear-gradient(120deg,#251c3f,#a37ca5); }
+    .swatch[data-theme="chelsea"] { background:url("./assets/chelsea-stadium.jpeg") center/cover; }
+    .control-row { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    select {
+      min-width: 146px; padding:10px 12px; color:#f8f9fc; border:1px solid rgba(255,255,255,.18);
+      border-radius:9px; background:#252a37; cursor:pointer;
+    }
+    .toggle { position:relative; width:43px; height:24px; border:0; border-radius:99px; background:#414755; cursor:pointer; }
+    .toggle::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:white; transition:.18s; }
+    .toggle[aria-checked="true"] { background:#4ba8d2; }
+    .toggle[aria-checked="true"]::after { left:22px; }
+    .app-config-list { display:grid; gap:7px; }
+    .app-config {
+      display:flex; align-items:center; gap:10px; min-height:47px; padding:6px 9px;
+      border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.035);
+    }
+    .mini-art { display:grid; place-items:center; width:40px; height:29px; border-radius:6px; font-size:12px; font-weight:800; }
+    .app-config-name { flex:1; font-size:12px; }
+    .order-buttons { display:flex; gap:4px; }
+    .order-buttons button {
+      width:27px; height:27px; border:1px solid rgba(255,255,255,.12); border-radius:7px; background:rgba(255,255,255,.05); cursor:pointer;
+    }
+    .order-buttons button:disabled { opacity:.3; cursor:default; }
+    .app-config .toggle { flex:0 0 auto; transform:scale(.82); transform-origin:right center; }
+    .reset {
+      margin-top:14px; padding:0; border:0; color:#9edcff; background:transparent; font-size:12px; cursor:pointer;
+    }
+    .menu-title { display:flex; align-items:center; gap:8px; }
+    .menu-chip { border-radius:6px; padding:4px 7px; color:#c8ecff; background:rgba(84,173,215,.15); font-size:10px; font-weight:700; letter-spacing:.04em; }
+    .quick-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .quick-action {
+      min-height:50px; border:1px solid rgba(255,255,255,.11); border-radius:10px; padding:8px 10px;
+      background:rgba(255,255,255,.045); text-align:left; cursor:pointer; font-size:12px;
+    }
+    .quick-action:hover { background:rgba(255,255,255,.1); }
+    .quick-action span { display:block; margin-bottom:3px; color:var(--muted); font-size:10px; }
+    .screensaver {
+      z-index:10; display:none; align-items:flex-end; justify-content:space-between; padding:8vh 8vw;
+      background:var(--saver,linear-gradient(130deg,#101c2d,#77a6b5 55%,#e2bf9a));
+      backdrop-filter:none; transition:background .6s;
+    }
+    .screensaver.open { display:flex; animation:fade-in .45s ease-out; }
+    @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+    .screensaver::before { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(5,7,11,.55),transparent 50%); pointer-events:none; }
+    .saver-clock, .saver-caption { position:relative; z-index:1; text-shadow:0 3px 26px rgba(0,0,0,.4); }
+    .saver-clock { font-size:clamp(50px,9vw,120px); font-weight:250; letter-spacing:-.05em; }
+    .saver-caption { color:rgba(255,255,255,.76); font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+    .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    @media (max-width:760px) {
+      .topbar { padding-top:20px; gap:14px; flex-wrap:wrap; }
+      nav { order:3; width:100%; gap:21px; }
+      .main { padding-top:5vh; }
+      .hero { width:100%; min-height:300px; }
+      .scene-mountain { width:80vw; right:-12vw; }
+      .app-row { gap:12px; }
+      .app-tile { width:calc((100vw - 60px)/3); }
+      .hint, .key-hint { display:none; }
+      .shelf { margin-top:20px; }
+      .lower-row { margin-top:20px; }
+    }
+    @media (max-width:420px) {
+      .topbar { padding-inline:18px; }
+      .main { padding-inline:18px; }
+      .brand { margin-right:auto; }
+      nav { overflow:auto; gap:19px; }
+      .hero-copy { font-size:14px; }
+      .app-tile { width:calc((100vw - 48px)/2); }
+      .app-row { gap:12px; }
+      .settings-sheet { padding:22px 20px; }
+    }
+    @media (min-width:761px) and (max-height:800px) {
+      .topbar { padding-top:16px; }
+      .main { padding-top:20px; padding-bottom:18px; }
+      .hero { min-height:0; height:270px; }
+      .hero h1 { font-size:clamp(46px,5.2vw,68px); }
+      .eyebrow { margin-bottom:8px; }
+      .hero-meta { margin-top:12px; font-size:12px; }
+      .hero-copy { margin:11px 0 14px; font-size:13px; }
+      .pill { min-height:40px; }
+      .recent-shelf { margin:3px 0 12px; }
+      .recent-card { flex-basis:150px; }
+      .shelf:not(.recent-shelf) { margin-top:3px; }
+      .app-row { gap:12px; }
+      .app-tile { width:115px; }
+      .app-art { aspect-ratio:1.8; }
+      .app-name { margin-top:5px; }
+      .lower-row { margin-top:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wallpaper" aria-hidden="true"><div class="scene-mountain"></div></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 11.8 4l8.2 13.5H4Z" stroke="currentColor" stroke-width="1.5"/><path d="m8.2 17.5 3.6-6.2 3.8 6.2" stroke="currentColor" stroke-width="1.3"/></svg>
+      </span>
+      NORTHSTAR
+    </div>
+    <nav aria-label="Main navigation">
+      <button class="nav-link active" data-nav="Home">Home</button>
+      <button class="nav-link" data-nav="Search">Search</button>
+      <button class="nav-link" data-nav="Library">Library</button>
+      <button class="nav-link" data-nav="Live">Live</button>
+    </nav>
+    <div class="top-spacer"></div>
+    <button class="top-action" id="searchButton" aria-label="Search" title="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.1 4.1"/></svg>
+    </button>
+    <button class="top-action" id="settingsButton" aria-label="Personalize" title="Personalize">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6Z"/><path d="m19.3 13.8 1.1.9-1.2 2.1-1.4-.4a7.9 7.9 0 0 1-1.6.9l-.3 1.5h-2.4l-.4-1.4a7.4 7.4 0 0 1-1.8 0l-.8 1.2-2.1-1.2.4-1.4a7.9 7.9 0 0 1-.9-1.6l-1.5-.3v-2.4l1.4-.4a7.4 7.4 0 0 1 0-1.8l-1.2-.8 1.2-2.1 1.4.4a7.9 7.9 0 0 1 1.6-.9l.3-1.5h2.4l.4 1.4a7.4 7.4 0 0 1 1.8 0l.8-1.2 2.1 1.2-.4 1.4a7.9 7.9 0 0 1 .9 1.6l1.5.3v2.4l-1.4.4a7.4 7.4 0 0 1 0 1.8Z" transform="translate(-1.5 -1.5) scale(.9)"/></svg>
+    </button>
+    <div class="profile" aria-label="Profile: Guest" title="Guest profile"></div>
+  </header>
+  <main class="main">
+    <section class="hero" aria-labelledby="featuredTitle">
+      <div>
+        <p class="eyebrow" id="featuredEyebrow">Recommended for you</p>
+        <h1 id="featuredTitle">Signal at Dawn</h1>
+        <p class="hero-meta" id="featuredMeta">2025 · Sci-fi · 1h 56m · 4K UHD</p>
+        <p class="hero-copy" id="featuredCopy">A quiet signal from deep space draws a crew into a mystery that could change life on Earth.</p>
+        <div class="hero-actions">
+          <button class="pill" id="playButton">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.2 6.1c.6.4.6 1.3 0 1.8l-9.2 6.1c-.7.5-1.6 0-1.6-.9V5.8Z"/></svg>
+            Play
+          </button>
+          <button class="pill secondary" id="detailsButton">More info</button>
+        </div>
+      </div>
+    </section>
+    <section class="shelf recent-shelf" aria-labelledby="recentTitle">
+      <div class="shelf-heading"><h2 id="recentTitle">Recently watched</h2><span class="hint">Choose a title to refresh your pick · sample history</span></div>
+      <div class="recent-row" id="recentRow" aria-label="Recently watched titles"></div>
+    </section>
+    <section class="shelf" aria-labelledby="appsTitle">
+      <div class="shelf-heading"><h2 id="appsTitle">Your apps</h2><span class="hint">Arrange shortcuts here; each app keeps its own design</span></div>
+      <div class="app-row" id="appRow" aria-label="Your apps"></div>
+    </section>
+    <div class="lower-row">
+      <button id="quickMenuButton"><span class="key">≡</span> Quick menu</button>
+      <button id="saverButton">Preview screen saver</button>
+      <button id="sleepButton">Sleep timer</button>
+      <span class="key-hint">Navigate with <span class="key">←</span><span class="key">→</span><span class="key">Enter</span> · Menu <span class="key">M</span></span>
+    </div>
+  </main>
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <aside class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-head"><h2 id="settingsTitle">Make it yours</h2><button class="close" id="closeSettings" aria-label="Close settings">×</button></div>
+      <section class="settings-section">
+        <p class="section-title">Home background</p>
+        <p class="section-note">Choose a color scene or use your Chelsea stadium image.</p>
+        <div class="swatches" role="group" aria-label="Choose home background">
+          <button class="swatch" data-theme="dusk" aria-label="Dusk" aria-pressed="true"></button>
+          <button class="swatch" data-theme="ocean" aria-label="Ocean" aria-pressed="false"></button>
+          <button class="swatch" data-theme="forest" aria-label="Forest" aria-pressed="false"></button>
+          <button class="swatch" data-theme="violet" aria-label="Violet" aria-pressed="false"></button>
+          <button class="swatch" data-theme="chelsea" aria-label="Chelsea stadium image" aria-pressed="false"></button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="control-row">
+          <div><p class="section-title">Screen saver</p><p class="section-note">Start after inactivity</p></div>
+          <select id="saverInterval" aria-label="Screen saver interval">
+            <option value="1">1 minute</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option>
+          </select>
+        </div>
+        <div class="control-row" style="margin-top:12px">
+          <div><p class="section-title">Screen saver enabled</p><p class="section-note" style="margin-bottom:0">Cycle through ambient scenes</p></div>
+          <button class="toggle" id="saverToggle" role="switch" aria-label="Screen saver enabled" aria-checked="true"></button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="menu-title"><p class="section-title">Quick menu</p><span class="menu-chip">≡ MENU BUTTON</span></div>
+        <p class="section-note">Choose the shortcuts shown in this concept's quick menu. Fire TV may not allow replacing the system menu on every model.</p>
+        <div class="quick-actions" id="quickActions"></div>
+      </section>
+      <section class="settings-section">
+        <p class="section-title">App shelf</p>
+        <p class="section-note">Turn apps on or off and move them into your preferred order.</p>
+        <div class="app-config-list" id="appConfigList"></div>
+        <button class="reset" id="resetApps">Reset app order and visibility</button>
+      </section>
+      <section class="settings-section">
+        <div class="control-row">
+          <div><p class="section-title">Reduce motion</p><p class="section-note" style="margin-bottom:0">Use gentler transitions</p></div>
+          <button class="toggle" id="motionToggle" role="switch" aria-label="Reduce motion" aria-checked="false"></button>
+        </div>
+        <div class="control-row" style="margin-top:16px">
+          <div><p class="section-title">24-hour clock</p><p class="section-note" style="margin-bottom:0">Use 24-hour time in screen saver</p></div>
+          <button class="toggle" id="clockToggle" role="switch" aria-label="24-hour clock" aria-checked="false"></button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <div class="screensaver" id="screensaver" role="dialog" aria-label="Screen saver preview">
+    <div class="saver-caption">Northstar ambient · Press any key to exit</div>
+    <div class="saver-clock" id="saverClock">9:41</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const appDefaults = [
+        { id: "netflix", name: "Netflix", logo: "N", cls: "netflix" },
+        { id: "prime", name: "Prime Video", logo: "prime", cls: "prime" },
+        { id: "disney", name: "Disney+", logo: "Disney+", cls: "disney" },
+        { id: "youtube", name: "YouTube", logo: "▶", cls: "youtube" },
+        { id: "hulu", name: "Hulu", logo: "hulu", cls: "hulu" },
+        { id: "plex", name: "Plex", logo: "plex", cls: "plex" }
+      ];
+      const quickDefaults = [
+        { id: "continue", title: "Continue watching", note: "Resume your last show", enabled: true },
+        { id: "sleep", title: "Sleep timer", note: "Set a shutoff timer", enabled: true },
+        { id: "display", title: "Display & sound", note: "Picture and audio", enabled: true },
+        { id: "profiles", title: "Profiles", note: "Switch who's watching", enabled: true }
+      ];
+      const scenes = {
+        dusk: "linear-gradient(112deg,#172c42 0%,#324c67 42%,#bc805d 100%)",
+        ocean: "linear-gradient(112deg,#092c46 0%,#176b87 48%,#70b7bc 100%)",
+        forest: "linear-gradient(112deg,#102c29 0%,#426c52 48%,#a9b282 100%)",
+        violet: "linear-gradient(112deg,#251c3f 0%,#57456f 48%,#bc88a0 100%)",
+        chelsea: "url('./assets/chelsea-stadium.jpeg') center / cover no-repeat"
+      };
+      const saverScenes = [
+        "linear-gradient(130deg,#101c2d,#77a6b5 55%,#e2bf9a)",
+        "linear-gradient(135deg,#071b31,#2b7590 53%,#b4d7d1)",
+        "linear-gradient(135deg,#101e18,#52785a 54%,#d3c58d)",
+        "linear-gradient(135deg,#201938,#775a83 55%,#e0a9a0)",
+        "url('./assets/chelsea-stadium.jpeg') center / cover no-repeat"
+      ];
+      const watchHistory = [
+        { id: "orbit", title: "The Last Orbit", label: "THE LAST ORBIT", art: "linear-gradient(135deg,#111c39,#425c93 55%,#d38a6a)", recommendation: { title: "Signal at Dawn", meta: "2025 · Sci-fi · 1h 56m · 4K UHD", copy: "A quiet signal from deep space draws a crew into a mystery that could change life on Earth." } },
+        { id: "horizon", title: "Wild Horizon", label: "WILD HORIZON", art: "linear-gradient(135deg,#1f392d,#859252 52%,#e2ac66)", recommendation: { title: "Beyond the Quiet", meta: "2025 · Adventure · 1h 48m · 4K UHD", copy: "At the edge of the known world, one last journey home becomes the beginning of everything." } },
+        { id: "tide", title: "The Blue Current", label: "THE BLUE CURRENT", art: "linear-gradient(135deg,#0b2744,#207c93 58%,#a7d5c4)", recommendation: { title: "Into the Deep", meta: "2024 · Documentary · 1h 42m · 4K UHD", copy: "Follow a small research team as they uncover a thriving world beneath the waves." } }
+      ];
+      const defaults = { theme: "dusk", interval: 5, saverEnabled: true, reduceMotion: false, clock24: false, apps: appDefaults.map(app => app.id), hiddenApps: [], quick: quickDefaults.map(item => item.id), recentOrder: watchHistory.map(item => item.id) };
+      let state;
+      try {
+        const saved = JSON.parse(localStorage.getItem("northstar-tv-settings") || "null");
+        state = { ...defaults, ...(saved && typeof saved === "object" ? saved : {}) };
+        if (!Array.isArray(state.apps)) state.apps = defaults.apps.slice();
+        if (!Array.isArray(state.hiddenApps)) state.hiddenApps = [];
+        if (!Array.isArray(state.quick)) state.quick = defaults.quick.slice();
+        if (!Array.isArray(state.recentOrder)) state.recentOrder = defaults.recentOrder.slice();
+        state.recentOrder = [...new Set([...state.recentOrder.filter(id => watchHistory.some(item => item.id === id)), ...defaults.recentOrder.filter(id => !state.recentOrder.includes(id))])];
+        state.apps = [...new Set([...state.apps.filter(id => defaults.apps.includes(id)), ...defaults.apps.filter(id => !state.apps.includes(id))])];
+      } catch (error) {
+        state = { ...defaults, apps: defaults.apps.slice(), hiddenApps: [], quick: defaults.quick.slice(), recentOrder: defaults.recentOrder.slice() };
+      }
+      const $ = selector => document.querySelector(selector);
+      const appRow = $("#appRow");
+      const recentRow = $("#recentRow");
+      const configList = $("#appConfigList");
+      const quickActions = $("#quickActions");
+      const backdrop = $("#sheetBackdrop");
+      const saver = $("#screensaver");
+      const toastNode = $("#toast");
+      let toastTimer;
+      let inactivityTimer;
+      let saverScene = 0;
+      let saverTimer;
+
+      function save() {
+        localStorage.setItem("northstar-tv-settings", JSON.stringify(state));
+      }
+      function announce(message) {
+        toastNode.textContent = message;
+        toastNode.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastNode.classList.remove("show"), 2400);
+      }
+      function appById(id) { return appDefaults.find(app => app.id === id); }
+      function toggleButton(button, enabled) { button.setAttribute("aria-checked", String(enabled)); }
+      function renderApps() {
+        appRow.innerHTML = "";
+        state.apps.filter(id => !state.hiddenApps.includes(id)).forEach(id => {
+          const app = appById(id);
+          const tile = document.createElement("button");
+          tile.className = "app-tile";
+          tile.setAttribute("aria-label", `Open ${app.name}`);
+          tile.innerHTML = `<span class="app-art ${app.cls}"><span>${app.logo}</span></span><span class="app-name">${app.name}</span>`;
+          tile.addEventListener("click", () => announce(`${app.name} selected · its original app design stays untouched`));
+          appRow.append(tile);
+        });
+        renderConfig();
+      }
+      function renderRecommendations() {
+        const ordered = state.recentOrder.map(id => watchHistory.find(item => item.id === id)).filter(Boolean);
+        const mostRecent = ordered[0] || watchHistory[0];
+        const recommendation = mostRecent.recommendation;
+        $("#featuredEyebrow").textContent = `Recommended for you · because you watched ${mostRecent.title}`;
+        $("#featuredTitle").textContent = recommendation.title;
+        $("#featuredMeta").textContent = recommendation.meta;
+        $("#featuredCopy").textContent = recommendation.copy;
+        recentRow.innerHTML = "";
+        ordered.forEach((item, index) => {
+          const card = document.createElement("button");
+          card.className = "recent-card";
+          card.setAttribute("aria-pressed", String(index === 0));
+          card.setAttribute("aria-label", `${item.title}${index === 0 ? ", most recently watched" : ""}. Select for a recommendation`);
+          card.innerHTML = `<span class="recent-art"><span>${item.label}</span></span><span class="recent-title">${item.title}${index === 0 ? " · Most recent" : ""}</span>`;
+          card.querySelector(".recent-art").style.background = item.art;
+          card.addEventListener("click", () => {
+            state.recentOrder = [item.id, ...state.recentOrder.filter(id => id !== item.id)];
+            save();
+            renderRecommendations();
+            announce(`Pick updated based on ${item.title}`);
+          });
+          recentRow.append(card);
+        });
+      }
+      function renderConfig() {
+        configList.innerHTML = "";
+        state.apps.forEach((id, index) => {
+          const app = appById(id);
+          const row = document.createElement("div");
+          row.className = "app-config";
+          const visible = !state.hiddenApps.includes(id);
+          row.innerHTML = `<span class="mini-art ${app.cls}">${app.logo}</span><span class="app-config-name">${app.name}</span><span class="order-buttons"><button aria-label="Move ${app.name} left" ${index === 0 ? "disabled" : ""}>‹</button><button aria-label="Move ${app.name} right" ${index === state.apps.length - 1 ? "disabled" : ""}>›</button></span><button class="toggle" role="switch" aria-label="Show ${app.name}" aria-checked="${visible}"></button>`;
+          const [left, right] = row.querySelectorAll(".order-buttons button");
+          left.addEventListener("click", () => moveApp(id, -1));
+          right.addEventListener("click", () => moveApp(id, 1));
+          row.querySelector(".toggle").addEventListener("click", event => {
+            const hidden = state.hiddenApps.includes(id);
+            state.hiddenApps = hidden ? state.hiddenApps.filter(item => item !== id) : [...state.hiddenApps, id];
+            toggleButton(event.currentTarget, !hidden);
+            save();
+            renderApps();
+          });
+          configList.append(row);
+        });
+      }
+      function moveApp(id, direction) {
+        const index = state.apps.indexOf(id);
+        const next = index + direction;
+        if (next < 0 || next >= state.apps.length) return;
+        [state.apps[index], state.apps[next]] = [state.apps[next], state.apps[index]];
+        save();
+        renderApps();
+      }
+      function renderQuickActions() {
+        quickActions.innerHTML = "";
+        state.quick.filter(id => quickDefaults.some(item => item.id === id)).forEach(id => {
+          const item = quickDefaults.find(action => action.id === id);
+          const button = document.createElement("button");
+          button.className = "quick-action";
+          button.innerHTML = `<span>${item.note}</span>${item.title}`;
+          button.addEventListener("click", () => runQuickAction(id));
+          quickActions.append(button);
+        });
+      }
+      function openSettings() {
+        backdrop.classList.add("open");
+        backdrop.setAttribute("aria-hidden", "false");
+        $("#closeSettings").focus();
+      }
+      function closeSettings() {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+        $("#settingsButton").focus();
+      }
+      function showSaver() {
+        saverScene = (saverScene + 1) % saverScenes.length;
+        saver.style.setProperty("--saver", saverScenes[saverScene]);
+        saver.classList.add("open");
+        updateClock();
+        clearInterval(saverTimer);
+        saverTimer = setInterval(() => {
+          saverScene = (saverScene + 1) % saverScenes.length;
+          saver.style.setProperty("--saver", saverScenes[saverScene]);
+        }, Math.max(1000, Number(state.interval) * 60000));
+      }
+      function hideSaver() {
+        saver.classList.remove("open");
+        clearInterval(saverTimer);
+        resetInactivity();
+      }
+      function updateClock() {
+        const now = new Date();
+        $("#saverClock").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: !state.clock24 });
+      }
+      function resetInactivity() {
+        clearTimeout(inactivityTimer);
+        if (state.saverEnabled && !backdrop.classList.contains("open") && !saver.classList.contains("open")) {
+          inactivityTimer = setTimeout(showSaver, Number(state.interval) * 60000);
+        }
+      }
+      function runQuickAction(id) {
+        const messages = {
+          continue: "Continue watching · your recent shows will appear here",
+          sleep: "Sleep timer · choose a shutoff time from device settings",
+          display: "Display & sound · opens device settings on supported launchers",
+          profiles: "Profiles · profile switching preview"
+        };
+        closeSettings();
+        if (id === "sleep") $("#sleepButton").focus();
+        announce(messages[id] || "Quick action selected");
+      }
+      document.querySelectorAll(".swatch").forEach(button => button.addEventListener("click", () => {
+        state.theme = button.dataset.theme;
+        document.documentElement.style.setProperty("--scene", scenes[state.theme]);
+        document.body.classList.toggle("theme-chelsea", state.theme === "chelsea");
+        document.querySelectorAll(".swatch").forEach(swatch => swatch.setAttribute("aria-pressed", String(swatch === button)));
+        save();
+      }));
+      $("#saverInterval").addEventListener("change", event => {
+        state.interval = Number(event.target.value);
+        save();
+        resetInactivity();
+        announce(`Screen saver starts after ${state.interval} minute${state.interval === 1 ? "" : "s"}`);
+      });
+      $("#saverToggle").addEventListener("click", event => {
+        state.saverEnabled = !state.saverEnabled;
+        toggleButton(event.currentTarget, state.saverEnabled);
+        save();
+        resetInactivity();
+        announce(`Screen saver ${state.saverEnabled ? "enabled" : "disabled"}`);
+      });
+      $("#motionToggle").addEventListener("click", event => {
+        state.reduceMotion = !state.reduceMotion;
+        toggleButton(event.currentTarget, state.reduceMotion);
+        document.body.classList.toggle("reduced-motion", state.reduceMotion);
+        save();
+      });
+      $("#clockToggle").addEventListener("click", event => {
+        state.clock24 = !state.clock24;
+        toggleButton(event.currentTarget, state.clock24);
+        save();
+        updateClock();
+      });
+      $("#settingsButton").addEventListener("click", openSettings);
+      $("#quickMenuButton").addEventListener("click", openSettings);
+      $("#closeSettings").addEventListener("click", closeSettings);
+      backdrop.addEventListener("click", event => { if (event.target === backdrop) closeSettings(); });
+      $("#saverButton").addEventListener("click", showSaver);
+      saver.addEventListener("click", hideSaver);
+      $("#playButton").addEventListener("click", () => announce(`Playing ${$("#featuredTitle").textContent} · preview only`));
+      $("#detailsButton").addEventListener("click", () => announce(`${$("#featuredTitle").textContent} · ${$("#featuredMeta").textContent}`));
+      $("#searchButton").addEventListener("click", () => announce("Search · voice and keyboard search preview"));
+      $("#sleepButton").addEventListener("click", () => announce("Sleep timer · 15 minutes · select to change"));
+      $("#resetApps").addEventListener("click", () => {
+        state.apps = defaults.apps.slice();
+        state.hiddenApps = [];
+        save();
+        renderApps();
+        announce("App shelf reset");
+      });
+      document.querySelectorAll(".nav-link").forEach(button => button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-link").forEach(link => link.classList.toggle("active", link === button));
+        if (button.dataset.nav !== "Home") announce(`${button.dataset.nav} view · prototype`);
+      }));
+      document.addEventListener("keydown", event => {
+        if (event.key.toLowerCase() === "m" || event.key === "ContextMenu") {
+          event.preventDefault();
+          openSettings();
+        } else if (event.key === "Escape" || event.key === "Backspace") {
+          if (saver.classList.contains("open")) hideSaver();
+          else if (backdrop.classList.contains("open")) closeSettings();
+        } else if (saver.classList.contains("open")) {
+          hideSaver();
+        }
+      });
+      ["pointerdown", "keydown", "touchstart"].forEach(name => document.addEventListener(name, resetInactivity, { passive: true }));
+      document.documentElement.style.setProperty("--scene", scenes[state.theme] || scenes.dusk);
+      document.body.classList.toggle("theme-chelsea", state.theme === "chelsea");
+      $("#saverInterval").value = String(state.interval);
+      toggleButton($("#saverToggle"), state.saverEnabled);
+      toggleButton($("#motionToggle"), state.reduceMotion);
+      toggleButton($("#clockToggle"), state.clock24);
+      document.body.classList.toggle("reduced-motion", state.reduceMotion);
+      document.querySelectorAll(".swatch").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.theme === state.theme)));
+      renderApps();
+      renderRecommendations();
+      renderQuickActions();
+      updateClock();
+      resetInactivity();
+    })();
+  </script>
+</body>
+</html>
