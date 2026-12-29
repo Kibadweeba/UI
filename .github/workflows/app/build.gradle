@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'home.tv'
+    compileSdk 34
+    defaultConfig { applicationId 'home.tv'; minSdk 22; targetSdk 34; versionCode 1; versionName '1.0' }
+}
